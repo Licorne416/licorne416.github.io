@@ -1051,6 +1051,15 @@ const todayStr = toYMD(new Date());
             }
         });
 
+// Détermine si une date peut être sélectionnée comme arrivée (samedi en période pré-remplie, ou tout jour libre)
+        function isCheckInAllowed(ymd) {
+            if (ymd < todayStr || bookedNights.has(ymd)) return false;
+            if (minPreFilled && ymd >= minPreFilled && ymd < maxPreFilled) {
+                return freeWeeksMap.has(ymd);
+            }
+            return freeDays.has(ymd);
+        }
+                
 // Vérifie si une date est une date de départ autorisée (samedi de fin de semaine en période pré-remplie, ou jour libre)
         function isCheckOutAllowed(ymd) {
             if (ymd <= todayStr) return false;
