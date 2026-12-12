@@ -1,7 +1,5 @@
 <!DOCTYPE html>
 <html lang="fr" class="scroll-smooth">
-<!DOCTYPE html>
-<html lang="fr" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -110,6 +108,15 @@
             content: ""; position: fixed; inset: 0; z-index: -1;
             background: url('belle_plagne.webp') center / cover no-repeat;
         }
+        .cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 0.6rem; font-weight: 700; font-size: 0.75rem; position: relative; transition: transform 0.15s, box-shadow 0.15s; user-select: none; }
+        .cal-free { background: rgba(16, 185, 129, 0.25); border: 1px solid rgba(16, 185, 129, 0.5); color: #a7f3d0; cursor: pointer; }
+        .cal-free:hover { background: rgba(16, 185, 129, 0.45); transform: scale(1.05); }
+        .cal-booked { background: rgba(239, 68, 68, 0.28); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; cursor: not-allowed; }
+        .cal-split-rb { background: linear-gradient(to bottom right, rgba(239, 68, 68, 0.42) 49%, rgba(16, 185, 129, 0.42) 51%); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; cursor: pointer; }
+        .cal-split-br { background: linear-gradient(to bottom right, rgba(16, 185, 129, 0.42) 49%, rgba(239, 68, 68, 0.42) 51%); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; cursor: not-allowed; }
+        .cal-selected { box-shadow: 0 0 0 2px #fbbf24 !important; transform: scale(1.06); z-index: 2; }
+        .cal-past { opacity: 0.3; color: #94a3b8; }
+        
     </style>
 
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
@@ -383,10 +390,22 @@
                             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed" data-i18n="direct_desc">
                                 Évitez les frais de service des plateformes (jusqu'à -15%). Remplissez ce formulaire pour vérifier la disponibilité et bloquer vos dates directement avec le propriétaire.
                             </p>
-                            <div class="mt-4 p-3 bg-slate-950/50 rounded-xl border border-white/10 text-center text-xs text-slate-400">
-                                <i class="far fa-calendar-alt mb-1 text-lg text-emerald-400"></i><br>
-                                <span data-i18n="direct_cal_hint">Sélectionnez vos dates ci-contre (samedi au samedi en hiver)</span>
-                            </div>
+                                <div class="mt-3 p-3.5 bg-slate-950/60 rounded-2xl border border-white/10 space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <button type="button" id="cal-prev" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-amber-500 hover:text-[#1b2b48] font-bold text-xs transition">‹</button>
+                                        <span id="cal-month-label" class="text-xs font-black uppercase tracking-wider text-amber-300"></span>
+                                        <button type="button" id="cal-next" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-amber-500 hover:text-[#1b2b48] font-bold text-xs transition">›</button>
+                                    </div>
+                                    <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400">
+                                        <span>Lu</span><span>Ma</span><span>Me</span><span>Je</span><span>Ve</span><span>Sa</span><span>Di</span>
+                                    </div>
+                                    <div id="cal-grid" class="grid grid-cols-7 gap-1">
+                                    </div>
+                                    <div class="flex items-center justify-center gap-4 pt-1 text-[10px] font-semibold text-slate-300">
+                                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/60 border border-emerald-400 inline-block"></span> Libre</span>
+                                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-red-500/60 border border-red-400 inline-block"></span> Réservé</span>
+                                    </div>
+                                </div>
                         </div>
 
                         <form id="direct-booking-form" class="md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -978,37 +997,136 @@
                     const [y, m, d] = ymd.split('-').map(Number);
                     return toYMD(new Date(y, m - 1, d + days));
                 };
-    
-                const todayStr = toYMD(new Date());
-                let creneaux = [];
-    
-                try {
-                    const response = await fetch(SCRIPT_URL);
-                    const json = await response.json();
-                    creneaux = json.creneaux || [];
-                } catch (e) {
-                    console.warn("Impossible de charger les disponibilités.");
+
+
+
+
+
+
+
+
+
+                
+const todayStr = toYMD(new Date());
+        let creneaux = [];
+
+        try {
+            const response = await fetch(SCRIPT_URL);
+            const json = await response.json();
+            creneaux = json.creneaux || [];
+        } catch (e) {
+            console.warn("Erreur chargement disponibilités.");
+        }
+
+        // Indexation des nuits occupées et des jours ouverts
+        const bookedNights = new Set();   // Nuits réservées (du jour d'arrivée inclus au départ exclu)
+        const freeDays = new Set();       // Jours ouverts à la location
+        const freeWeeksMap = new Map();   // Début -> Fin des semaines libres
+        const checkInDays = new Set();    // Jours d'arrivée d'une résa (après-midi rouge)
+        const checkOutDays = new Set();   // Jours de départ d'une résa (matin rouge)
+        let minPreFilled = null;
+        let maxPreFilled = null;
+
+        creneaux.forEach(c => {
+            if (!minPreFilled || c.arrivee < minPreFilled) minPreFilled = c.arrivee;
+            if (!maxPreFilled || c.depart > maxPreFilled) maxPreFilled = c.depart;
+            if (c.reserve) {
+                checkInDays.add(c.arrivee);
+                checkOutDays.add(c.depart);
+                let cur = c.arrivee;
+                while (cur < c.depart) {
+                    bookedNights.add(cur);
+                    cur = addDays(cur, 1);
                 }
-    
-                const freeWeeksMap = new Map();
-                const bookedNights = new Set();
-                let minPreFilled = null;
-                let maxPreFilled = null;
-    
-                creneaux.forEach(c => {
-                    if (!minPreFilled || c.arrivee < minPreFilled) minPreFilled = c.arrivee;
-                    if (!maxPreFilled || c.depart > maxPreFilled) maxPreFilled = c.depart;
-    
-                    if (c.reserve) {
-                        let cur = c.arrivee;
-                        while (cur < c.depart) {
-                            bookedNights.add(cur);
-                            cur = addDays(cur, 1);
-                        }
-                    } else {
-                        freeWeeksMap.set(c.arrivee, c.depart);
-                    }
-                });
+            } else {
+                freeWeeksMap.set(c.arrivee, c.depart);
+                let cur = c.arrivee;
+                while (cur <= c.depart) {
+                    freeDays.add(cur);
+                    cur = addDays(cur, 1);
+                }
+            }
+        });
+
+        // État visuel d'une date : 'booked', 'split-rb' (matin rouge / aprem vert), 'split-br' (matin vert / aprem rouge), 'free', 'past'
+        function getDayState(ymd) {
+            if (ymd < todayStr) return 'past';
+            const prevNightBooked = bookedNights.has(addDays(ymd, -1));
+            const thisNightBooked = bookedNights.has(ymd);
+
+            if (prevNightBooked && thisNightBooked) return 'booked';
+            if (prevNightBooked && !thisNightBooked) return freeDays.has(ymd) ? 'split-rb' : 'booked';
+            if (!prevNightBooked && thisNightBooked) return freeDays.has(addDays(ymd, -1)) ? 'split-br' : 'booked';
+            if (freeDays.has(ymd)) return 'free';
+            return 'past';
+        }
+
+let selStart = null;
+        let selEnd = null;
+        const firstFree = [...freeWeeksMap.keys()].sort().find(d => d >= todayStr);
+        let viewDate = firstFree ? new Date(firstFree + 'T00:00:00') : new Date();
+        viewDate.setDate(1);
+
+function renderCalendar() {
+            const grid = document.getElementById('cal-grid');
+            const label = document.getElementById('cal-month-label');
+            const y = viewDate.getFullYear(), m = viewDate.getMonth();
+            label.textContent = viewDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+            grid.innerHTML = '';
+
+    const offset = (new Date(y, m, 1).getDay() + 6) % 7;
+            for (let i = 0; i < offset; i++) grid.appendChild(document.createElement('div'));
+
+            const daysInMonth = new Date(y, m + 1, 0).getDate();
+            for (let d = 1; d <= daysInMonth; d++) {
+                const ymd = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const state = getDayState(ymd);
+                const cell = document.createElement('div');
+                cell.textContent = d;
+                cell.className = `cal-day cal-${state}`;
+                if (selStart && selEnd && ymd >= selStart && ymd <= selEnd) cell.classList.add('cal-selected');
+
+                if (state === 'free' || state === 'split-rb') {
+                    cell.onclick = () => {
+                        selStart = ymd;
+                        selEnd = freeWeeksMap.get(ymd) || addDays(ymd, 7);
+                        document.querySelector('#date-arrivee')._flatpickr.setDate(selStart, true);
+                        document.querySelector('#date-depart')._flatpickr.setDate(selEnd, true);
+                        renderCalendar();
+                    };
+                }
+                grid.appendChild(cell);
+            }
+        }
+                
+
+
+                
+
+document.getElementById('cal-prev').onclick = () => {
+            viewDate.setMonth(viewDate.getMonth() - 1);
+            renderCalendar();
+        };
+
+        document.getElementById('cal-next').onclick = () => {
+            viewDate.setMonth(viewDate.getMonth() + 1);
+            renderCalendar();
+        };
+
+        // Synchronise le calendrier si l'utilisateur tape ou change la date manuellement
+        document.getElementById('date-arrivee').addEventListener('change', (e) => {
+            selStart = e.target.value || null;
+            renderCalendar();
+        });
+
+        document.getElementById('date-depart').addEventListener('change', (e) => {
+            selEnd = e.target.value || null;
+            renderCalendar();
+        });
+
+        renderCalendar();
+                
+                
     
                 const nextFreeSaturday = [...freeWeeksMap.keys()].sort().find(d => d >= todayStr) || "today";
     
@@ -1017,7 +1135,8 @@
                     minDate: "today",
                     dateFormat: "Y-m-d",
                     altInput: true,
-                    altFormat: "d/m/Y"
+                    altFormat: "d/m/Y",
+                    onChange: function(_, str) { selEnd = str || null; renderCalendar(); }
                 });
     
                 flatpickr("#date-arrivee", {
@@ -1038,6 +1157,7 @@
                         }
                     ],
                     onChange: function(selectedDates, selectedStr) {
+                        selStart = selectedStr || null; renderCalendar();
                         departPicker.clear();
                         if (!selectedStr) return;
     
