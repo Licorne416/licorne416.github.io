@@ -1129,7 +1129,7 @@ document.getElementById('cal-prev').onclick = () => {
                     onChange: function(_, str) { selEnd = str || null; renderCalendar(); }
                 });
     
-                flatpickr("#date-arrivee", {
+flatpickr("#date-arrivee", {
                     locale: "fr",
                     minDate: "today",
                     defaultDate: nextFreeSaturday !== "today" ? nextFreeSaturday : null,
@@ -1146,11 +1146,16 @@ document.getElementById('cal-prev').onclick = () => {
                             return false;
                         }
                     ],
+                    onOpen: function(selectedDates, dateStr, instance) {
+                        if (!selectedDates.length && firstFree) {
+                            instance.jumpToDate(firstFree);
+                        }
+                    },
                     onChange: function(selectedDates, selectedStr) {
                         selStart = selectedStr || null; renderCalendar();
                         departPicker.clear();
                         if (!selectedStr) return;
-    
+
                         if (freeWeeksMap.has(selectedStr)) {
                             const validCheckouts = new Set();
                             let cur = selectedStr;
@@ -1159,7 +1164,7 @@ document.getElementById('cal-prev').onclick = () => {
                                 validCheckouts.add(nextSat);
                                 cur = nextSat;
                             }
-    
+
                             departPicker.set("minDate", freeWeeksMap.get(selectedStr));
                             departPicker.set("maxDate", null);
                             departPicker.set("disable", [
@@ -1171,9 +1176,11 @@ document.getElementById('cal-prev').onclick = () => {
                             departPicker.open();
                         } else {
                             const nextBooked = [...bookedNights].sort().find(d => d > selectedStr) || null;
-                            departPicker.set("minDate", addDays(selectedStr, 1));
+                            const nextDay = addDays(selectedStr, 1);
+                            departPicker.set("minDate", nextDay);
                             departPicker.set("maxDate", nextBooked);
                             departPicker.set("disable", []);
+                            departPicker.jumpToDate(nextDay);
                             departPicker.open();
                         }
                     }
