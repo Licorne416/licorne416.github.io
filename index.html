@@ -453,65 +453,59 @@
                     </div>
                 </div>
 
-                <!-- 2. PLAGNE RESORT (AVANTAGE SERVICES) -->
-                <div class="glass-card-dark rounded-3xl p-5 sm:p-6 text-white border border-amber-500/50 shadow-xl space-y-3">
-                    <div class="flex items-center justify-between flex-wrap gap-2">
-                        <span class="px-3 py-1 bg-amber-500 text-slate-950 font-black text-[10px] sm:text-xs rounded-full uppercase tracking-wider" data-i18n="pr_badge">
-                            ⛷️ L'avantage tout-en-un
-                        </span>
+<!-- 2. PASSER PAR UN GESTIONNAIRE OU UNE PLATEFORME -->
+                <div class="glass-card-dark rounded-3xl p-5 sm:p-7 text-white border border-amber-500/40 shadow-xl space-y-5">
+                    <div class="space-y-1 border-b border-white/10 pb-4">
+                        <span class="text-[10px] font-black text-amber-400 uppercase tracking-widest block" data-i18n="ota_tag">Autres options de réservation</span>
+                        <h4 class="text-lg sm:text-xl font-black text-white" data-i18n="ota_title">Vous préférez passer par un gestionnaire ? C'est tout à fait possible !</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed" data-i18n="ota_intro">
+                            Si vous souhaitez bénéficier de l'accompagnement d'une centrale ou utiliser vos habitudes de réservation, vous pouvez également réserver l'appartement via nos partenaires officiels :
+                        </p>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-                        <div class="md:col-span-2 space-y-1.5">
-                            <h4 class="text-lg sm:text-xl font-black text-white" data-i18n="pr_name">Centrale Plagne Resort</h4>
-                            <p class="text-xs text-amber-200 font-bold" data-i18n="pr_advantage">
-                                Idéal pour simplifier vos vacances !
-                            </p>
-                            <p class="text-xs text-slate-300 leading-relaxed" data-i18n="pr_desc">
-                                Réservez le logement et ajoutez directement vos <strong>forfaits de ski</strong>, vos <strong>cours ESF</strong> et votre <strong>matériel de location</strong> dans le même panier, souvent avec des réductions.
-                            </p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+                        
+                        <!-- OPTION 1 (RECOMMANDÉE) : PLAGNE RESORT -->
+                        <div class="md:col-span-2 bg-gradient-to-br from-amber-500/15 to-amber-500/5 border-2 border-amber-400/70 rounded-2xl p-5 flex flex-col justify-between space-y-4 relative">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between flex-wrap gap-2">
+                                    <span class="px-3 py-1 bg-amber-400 text-[#1b2b48] font-black text-[10px] rounded-full uppercase tracking-wider" data-i18n="pr_badge">
+                                        ⭐ Conseillé en priorité • Tout-en-un
+                                    </span>
+                                </div>
+                                <h5 class="text-lg font-black text-white" data-i18n="pr_name">Centrale Plagne Resort</h5>
+                                <p class="text-xs text-amber-200 font-bold" data-i18n="pr_advantage">
+                                    L'idéal pour organiser tout votre séjour en une seule fois :
+                                </p>
+                                <p class="text-xs text-slate-200 leading-relaxed" data-i18n="pr_desc">
+                                    En réservant via la centrale officielle de la station, vous pouvez ajouter directement à votre panier vos <strong>forfaits de ski Paradiski</strong>, vos <strong>cours ESF</strong> et votre <strong>location de matériel</strong> à tarifs préférentiels.
+                                </p>
+                            </div>
+                            <div>
+                                <a href="https://www.laplagneresort.com/location/2-pieces-residence-carroley-a-ref-pl-ca31-118385" target="_blank" rel="noopener" class="inline-block w-full sm:w-auto text-center bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-[#1b2b48] font-black text-xs uppercase tracking-wider py-3 px-6 rounded-xl shadow-lg transition active:scale-95" data-i18n="pr_btn">
+                                    Réserver sur Plagne Resort →
+                                </a>
+                            </div>
                         </div>
-                        <div class="text-center md:text-right">
-                            <a href="https://www.laplagneresort.com/location/2-pieces-residence-carroley-a-ref-pl-ca31-118385" target="_blank" rel="noopener" class="inline-block w-full sm:w-auto bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-[#1b2b48] font-black text-xs uppercase tracking-wider py-3.5 px-6 rounded-2xl shadow-lg transition active:scale-95" data-i18n="pr_btn">
-                                Voir sur Plagne Resort →
+
+                        <!-- OPTION 2 : AIRBNB -->
+                        <div class="bg-white/5 border border-white/15 hover:border-[#FF385C]/60 rounded-2xl p-5 flex flex-col justify-between text-center space-y-4 transition">
+                            <div class="space-y-2">
+                                <div class="w-10 h-10 mx-auto rounded-xl bg-[#FF385C]/15 text-[#FF385C] flex items-center justify-center text-xl font-black">
+                                    <i class="fab fa-airbnb"></i>
+                                </div>
+                                <h5 class="text-base font-black text-white">Airbnb</h5>
+                                <p class="text-xs text-slate-300 leading-relaxed" data-i18n="airbnb_desc">
+                                    Réservation sécurisée via votre compte Airbnb habituel (frais de plateforme applicables).
+                                </p>
+                            </div>
+                            <a href="https://www.airbnb.fr/rooms/1731050533290118377?photo_id=2730873927" target="_blank" rel="noopener" class="block bg-white/10 hover:bg-[#FF385C] text-white font-black text-xs uppercase tracking-wider py-3 rounded-xl transition shadow-md active:scale-95" data-i18n="airbnb_btn">
+                                Consulter sur Airbnb →
                             </a>
                         </div>
+
                     </div>
                 </div>
-
-                <!-- 3. AIRBNB & 4. ABRITEL -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    
-                    <!-- AIRBNB -->
-                    <div class="glass-card-dark rounded-3xl p-5 text-center space-y-3 border border-white/10 flex flex-col justify-between hover:border-[#FF385C]/50 transition">
-                        <div class="space-y-1.5">
-                            <div class="w-10 h-10 mx-auto rounded-xl bg-[#FF385C]/15 text-[#FF385C] flex items-center justify-center text-xl font-black">
-                                <i class="fab fa-airbnb"></i>
-                            </div>
-                            <h4 class="text-base font-black text-white">Airbnb</h4>
-                            <p class="text-xs text-slate-400" data-i18n="airbnb_desc">Réservation via la plateforme Airbnb (frais applicables).</p>
-                        </div>
-                        <a href="https://www.airbnb.fr/rooms/1731050533290118377?photo_id=2730873927" target="_blank" rel="noopener" class="block bg-white/10 hover:bg-[#FF385C] text-white font-black text-xs uppercase tracking-wider py-3 rounded-xl transition shadow-md active:scale-95" data-i18n="airbnb_btn">
-                            Consulter Airbnb →
-                        </a>
-                    </div>
-
-                    <!-- ABRITEL -->
-                    <div class="glass-card-dark rounded-3xl p-5 text-center space-y-3 border border-white/10 flex flex-col justify-between hover:border-[#1c4482]/50 transition">
-                        <div class="space-y-1.5">
-                            <div class="w-10 h-10 mx-auto rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-xl font-black">
-                                <i class="fas fa-home"></i>
-                            </div>
-                            <h4 class="text-base font-black text-white">Abritel / Vrbo</h4>
-                            <p class="text-xs text-slate-400" data-i18n="abritel_desc">Réservation via la plateforme Abritel (frais applicables).</p>
-                        </div>
-                        <a href="https://www.abritel.fr/location-vacances/p2725287?dateless=true" target="_blank" rel="noopener" class="block bg-white/10 hover:bg-[#1c4482] text-white font-black text-xs uppercase tracking-wider py-3 rounded-xl transition shadow-md active:scale-95" data-i18n="abritel_btn">
-                            Consulter Abritel →
-                        </a>
-                    </div>
-
-                </div>
-            </div>
 
             <!-- INFOS PRATIQUES (ACCÈS COUVERT, CLÉS, TÉLÉCABINE) -->
             <div id="faq" class="glass-card rounded-3xl p-6 sm:p-8 shadow-xl space-y-4 text-slate-800" data-aos="fade-up">
@@ -614,14 +608,16 @@
                 form_guests: "Voyageurs",
                 form_msg: "Message (Optionnel)",
                 form_btn: "Demander un devis sans engagement",
-                pr_badge: "⛷️ L'avantage tout-en-un",
+                ota_tag: "Autres options de réservation",
+                ota_title: "Vous préférez passer par un gestionnaire ? C'est tout à fait possible !",
+                ota_intro: "Si vous souhaitez bénéficier de l'accompagnement d'une centrale ou utiliser vos habitudes de réservation, vous pouvez également réserver l'appartement via nos partenaires officiels :",
+                pr_badge: "⭐ Conseillé en priorité • Tout-en-un",
                 pr_name: "Centrale Plagne Resort",
-                pr_advantage: "Idéal pour simplifier vos vacances !",
-                pr_desc: "Réservez le logement et ajoutez directement vos <strong>forfaits de ski</strong>, vos <strong>cours ESF</strong> et votre <strong>matériel de location</strong> dans le même panier, souvent avec des réductions.",
-                pr_btn: "Voir sur Plagne Resort →",
-                airbnb_desc: "Réservation via la plateforme Airbnb (frais applicables).",
-                airbnb_btn: "Consulter Airbnb →",
-                abritel_desc: "Réservation via la plateforme Abritel (frais applicables).",
+                pr_advantage: "L'idéal pour organiser tout votre séjour en une seule fois :",
+                pr_desc: "En réservant via la centrale officielle de la station, vous pouvez ajouter directement à votre panier vos <strong>forfaits de ski Paradiski</strong>, vos <strong>cours ESF</strong> et votre <strong>location de matériel</strong> à tarifs préférentiels.",
+                pr_btn: "Réserver sur Plagne Resort →",
+                airbnb_desc: "Réservation sécurisée via votre compte Airbnb habituel (frais de plateforme applicables).",
+                airbnb_btn: "Consulter sur Airbnb →",                abritel_desc: "Réservation via la plateforme Abritel (frais applicables).",
                 abritel_btn: "Consulter Abritel →",
                 faq_tag: "Informations Utiles", faq_title: "Préparer votre arrivée",
                 faq_q1: "🚗 Parking souterrain & accès couvert",
@@ -671,12 +667,15 @@
                 form_guests: "Guests",
                 form_msg: "Message (Optional)",
                 form_btn: "Request a free quote",
-                pr_badge: "⛷️ The all-in-one advantage",
+                ota_tag: "Other booking options",
+                ota_title: "Prefer booking through an agency or platform? That's completely possible!",
+                ota_intro: "If you prefer the support of a local booking office or your usual booking platform, you can also reserve the apartment through our official partners:",
+                pr_badge: "⭐ Recommended first • All-in-one",
                 pr_name: "Plagne Resort Booking Office",
-                pr_advantage: "Perfect to simplify your holiday!",
-                pr_desc: "Book the apartment and directly add your <strong>ski passes</strong>, <strong>ESF ski lessons</strong> and <strong>equipment hire</strong> in the same basket, often with discounts.",
-                pr_btn: "View on Plagne Resort →",
-                airbnb_desc: "Booking via the Airbnb platform (service fees apply).",
+                pr_advantage: "Ideal to organize your entire holiday in one place:",
+                pr_desc: "When booking through the resort's official office, you can directly add your <strong>Paradiski ski passes</strong>, <strong>ESF ski lessons</strong> and <strong>equipment rental</strong> to your basket at preferential rates.",
+                pr_btn: "Book on Plagne Resort →",
+                airbnb_desc: "Secure booking through your usual Airbnb account (platform service fees apply).",
                 airbnb_btn: "View on Airbnb →",
                 abritel_desc: "Booking via the Abritel platform (service fees apply).",
                 abritel_btn: "View on Abritel →",
@@ -728,12 +727,15 @@
                 form_guests: "Aantal personen",
                 form_msg: "Bericht (Optioneel)",
                 form_btn: "Vrijblijvende offerte aanvragen",
-                pr_badge: "⛷️ Het alles-in-één voordeel",
+                ota_tag: "Andere boekingsopties",
+                ota_title: "Boekt u liever via een beheerder of platform? Dat is helemaal mogelijk!",
+                ota_intro: "Wilt u gebruikmaken van de service van een verhuurkantoor of uw vertrouwde boekingsplatform, dan kunt u het appartement ook via onze officiële partners reserveren:",
+                pr_badge: "⭐ Aanbevolen • Alles-in-één",
                 pr_name: "Centrale Plagne Resort",
-                pr_advantage: "Ideaal om uw vakantie eenvoudig te regelen!",
-                pr_desc: "Boek de accommodatie en voeg direct uw <strong>skipassen</strong>, <strong>ESF-skilessen</strong> en <strong>materiaalhuur</strong> toe aan dezelfde winkelwagen, vaak met korting.",
-                pr_btn: "Bekijk op Plagne Resort →",
-                airbnb_desc: "Reserveren via het Airbnb-platform (servicekosten van toepassing).",
+                pr_advantage: "Ideaal om uw hele vakantie in één keer te regelen:",
+                pr_desc: "Via het officiële boekingskantoor van het skigebied voegt u direct uw <strong>Paradiski-skipassen</strong>, <strong>ESF-skilessen</strong> en <strong>materiaalhuur</strong> met korting toe aan uw winkelwagen.",
+                pr_btn: "Boek op Plagne Resort →",
+                airbnb_desc: "Veilig boeken via uw vertrouwde Airbnb-account (servicekosten van toepassing).",
                 airbnb_btn: "Bekijk op Airbnb →",
                 abritel_desc: "Reserveren via het Abritel-platform (servicekosten van toepassing).",
                 abritel_btn: "Bekijk op Abritel →",
@@ -785,12 +787,15 @@
                 form_guests: "Reisende",
                 form_msg: "Nachricht (Optional)",
                 form_btn: "Unverbindliches Angebot anfordern",
-                pr_badge: "⛷️ Der All-in-One-Vorteil",
+                ota_tag: "Weitere Buchungsoptionen",
+                ota_title: "Sie möchten lieber über eine Agentur buchen? Das ist selbstverständlich möglich!",
+                ota_intro: "Wenn Sie die Betreuung einer Buchungszentrale oder Ihre gewohnte Plattform bevorzugen, können Sie die Wohnung auch über unsere offiziellen Partner buchen:",
+                pr_badge: "⭐ Erste Empfehlung • All-in-One",
                 pr_name: "Buchungszentrale Plagne Resort",
-                pr_advantage: "Ideal, um Ihren Urlaub stressfrei zu planen!",
-                pr_desc: "Buchen Sie die Unterkunft und legen Sie Ihre <strong>Skipässe</strong>, <strong>ESF-Skikurse</strong> und Ihre <strong>Skiausrüstung</strong> direkt mit in den Warenkorb – oft mit attraktiven Rabatten.",
-                pr_btn: "Auf Plagne Resort ansehen →",
-                airbnb_desc: "Buchung über die Plattform Airbnb (Servicegebühren fallen an).",
+                pr_advantage: "Ideal, um Ihren gesamten Urlaub auf einmal zu planen:",
+                pr_desc: "Über die offizielle Buchungszentrale des Ortes können Sie Ihre <strong>Paradiski-Skipässe</strong>, <strong>ESF-Skikurse</strong> und Ihre <strong>Skiausrüstung</strong> direkt zu Vorzugspreisen in den Warenkorb legen.",
+                pr_btn: "Auf Plagne Resort buchen →",
+                airbnb_desc: "Sichere Buchung über Ihr gewohntes Airbnb-Konto (Plattformgebühren fallen an).",
                 airbnb_btn: "Auf Airbnb ansehen →",
                 abritel_desc: "Buchung über die Plattform Abritel (Servicegebühren fallen an).",
                 abritel_btn: "Auf Abritel ansehen →",
@@ -1046,13 +1051,17 @@ const todayStr = toYMD(new Date());
             }
         });
 
-// Détermine si une date peut être sélectionnée comme début/fin (samedi en période pré-remplie, ou tout jour libre)
-        function isCheckInAllowed(ymd) {
-            if (ymd < todayStr || bookedNights.has(ymd)) return false;
-            if (minPreFilled && ymd >= minPreFilled && ymd < maxPreFilled) {
-                return freeWeeksMap.has(ymd);
+// Vérifie si une date est une date de départ autorisée (samedi de fin de semaine en période pré-remplie, ou jour libre)
+        function isCheckOutAllowed(ymd) {
+            if (ymd <= todayStr) return false;
+            if (minPreFilled && ymd > minPreFilled && ymd <= maxPreFilled) {
+                // En période pré-remplie (hiver), uniquement les samedis de fin de créneau libre
+                for (const endSat of freeWeeksMap.values()) {
+                    if (endSat === ymd) return true;
+                }
+                return false;
             }
-            return freeDays.has(ymd);
+            return freeDays.has(addDays(ymd, -1));
         }
 
         // État visuel d'une date
@@ -1114,8 +1123,9 @@ const todayStr = toYMD(new Date());
 
                 // Un jour est cliquable s'il peut démarrer un séjour OU terminer un séjour en cours
                 const canStart = (state === 'checkin' || state === 'split-rb');
-                const canEnd = awaitingSecondClick && selStart && ymd > selStart && isRangeClear(selStart, ymd) &&
-                               (isCheckInAllowed(ymd) || checkInDays.has(ymd) || freeDays.has(addDays(ymd, -1)));
+                
+                const canEnd = awaitingSecondClick && selStart && ymd > selStart &&
+                               isRangeClear(selStart, ymd) && isCheckOutAllowed(ymd);
 
                 if (canStart || canEnd) {
                     cell.style.cursor = 'pointer';
@@ -1154,6 +1164,7 @@ const todayStr = toYMD(new Date());
             dateFormat: "Y-m-d",
             altInput: true,
             altFormat: "d/m/Y",
+            disable: [function(date) { return !isCheckOutAllowed(toYMD(date)); }],
             onOpen: function(selectedDates, dateStr, instance) {
                 const target = selEnd || selStart || firstFree;
                 if (target) setTimeout(() => instance.jumpToDate(target), 10);
