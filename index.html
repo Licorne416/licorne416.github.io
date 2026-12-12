@@ -109,13 +109,21 @@
             background: url('belle_plagne.webp') center / cover no-repeat;
         }
         .cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 0.6rem; font-weight: 700; font-size: 0.75rem; position: relative; transition: transform 0.15s, box-shadow 0.15s; user-select: none; }
-        .cal-free { background: rgba(16, 185, 129, 0.25); border: 1px solid rgba(16, 185, 129, 0.5); color: #a7f3d0; cursor: pointer; }
-        .cal-free:hover { background: rgba(16, 185, 129, 0.45); transform: scale(1.05); }
+        /* Jours de départ cliquables (Samedis d'hiver ou jours libres hors saison) */
+        .cal-checkin { background: rgba(16, 185, 129, 0.32); border: 1.5px solid #34d399; color: #ecfdf5; cursor: pointer; }
+        .cal-checkin:hover { background: rgba(16, 185, 129, 0.55); transform: scale(1.07); }
+        /* Jours intermédiaires d'une semaine libre (dimanche -> vendredi) : vert pastel */
+        .cal-free-mid { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.22); color: #6ee7b7; cursor: default; }
+        /* Réservé */
         .cal-booked { background: rgba(239, 68, 68, 0.28); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; cursor: not-allowed; }
-        .cal-split-rb { background: linear-gradient(to bottom right, rgba(239, 68, 68, 0.42) 49%, rgba(16, 185, 129, 0.42) 51%); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; cursor: pointer; }
-        .cal-split-br { background: linear-gradient(to bottom right, rgba(16, 185, 129, 0.42) 49%, rgba(239, 68, 68, 0.42) 51%); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; cursor: not-allowed; }
-        .cal-selected { box-shadow: 0 0 0 2px #fbbf24 !important; transform: scale(1.06); z-index: 2; }
-        .cal-past { opacity: 0.3; color: #94a3b8; }
+        /* Samedi chassé-croisé : matin réservé (rouge), après-midi libre (vert cliquable) */
+        .cal-split-rb { background: linear-gradient(to bottom right, rgba(239, 68, 68, 0.45) 49%, rgba(16, 185, 129, 0.45) 51%); border: 1.5px solid #34d399; color: #fff; cursor: pointer; }
+        .cal-split-rb:hover { transform: scale(1.07); }
+        /* Samedi chassé-croisé : matin libre (vert), après-midi réservé (rouge) */
+        .cal-split-br { background: linear-gradient(to bottom right, rgba(16, 185, 129, 0.25) 49%, rgba(239, 68, 68, 0.45) 51%); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; cursor: not-allowed; }
+        /* Plage sélectionnée par le visiteur */
+        .cal-selected { box-shadow: 0 0 0 2px #fbbf24 !important; background: rgba(251, 191, 36, 0.25) !important; color: #fff !important; transform: scale(1.05); z-index: 2; }
+        .cal-past { opacity: 0.25; color: #94a3b8; cursor: not-allowed; }
         
     </style>
 
@@ -1038,7 +1046,16 @@ const todayStr = toYMD(new Date());
             }
         });
 
-        // État visuel d'une date : 'booked', 'split-rb' (matin rouge / aprem vert), 'split-br' (matin vert / aprem rouge), 'free', 'past'
+// Détermine si une date peut être sélectionnée comme début/fin (samedi en période pré-remplie, ou tout jour libre)
+        function isCheckInAllowed(ymd) {
+            if (ymd < todayStr || bookedNights.has(ymd)) return false;
+            if (minPreFilled && ymd >= minPreFilled && ymd < maxPreFilled) {
+                return freeWeeksMap.has(ymd);
+            }
+            return freeDays.has(ymd);
+        }
+
+        // État visuel d'une date
         function getDayState(ymd) {
             if (ymd < todayStr) return 'past';
             const prevNightBooked = bookedNights.has(addDays(ymd, -1));
@@ -1047,24 +1064,43 @@ const todayStr = toYMD(new Date());
             if (prevNightBooked && thisNightBooked) return 'booked';
             if (prevNightBooked && !thisNightBooked) return freeDays.has(ymd) ? 'split-rb' : 'booked';
             if (!prevNightBooked && thisNightBooked) return freeDays.has(addDays(ymd, -1)) ? 'split-br' : 'booked';
-            if (freeDays.has(ymd)) return 'free';
+            if (isCheckInAllowed(ymd)) return 'checkin';
+            if (freeDays.has(ymd)) return 'free-mid';
             return 'past';
         }
 
-let selStart = null;
+        let selStart = null;
         let selEnd = null;
+        let awaitingSecondClick = false;
         const firstFree = [...freeWeeksMap.keys()].sort().find(d => d >= todayStr);
         let viewDate = firstFree ? new Date(firstFree + 'T00:00:00') : new Date();
         viewDate.setDate(1);
 
-function renderCalendar() {
+        // Vérifie qu'il n'y a aucune nuit réservée entre start et end
+        function isRangeClear(start, end) {
+            let cur = start;
+            while (cur < end) {
+                if (bookedNights.has(cur)) return false;
+                cur = addDays(cur, 1);
+            }
+            return true;
+        }
+
+        function syncInputsFromCalendar() {
+            const arrFp = document.querySelector('#date-arrivee')._flatpickr;
+            const depFp = document.querySelector('#date-depart')._flatpickr;
+            if (arrFp) arrFp.setDate(selStart, false);
+            if (depFp) depFp.setDate(selEnd, false);
+        }
+
+        function renderCalendar() {
             const grid = document.getElementById('cal-grid');
             const label = document.getElementById('cal-month-label');
             const y = viewDate.getFullYear(), m = viewDate.getMonth();
             label.textContent = viewDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
             grid.innerHTML = '';
 
-    const offset = (new Date(y, m, 1).getDay() + 6) % 7;
+            const offset = (new Date(y, m, 1).getDay() + 6) % 7;
             for (let i = 0; i < offset; i++) grid.appendChild(document.createElement('div'));
 
             const daysInMonth = new Date(y, m + 1, 0).getDate();
@@ -1076,24 +1112,33 @@ function renderCalendar() {
                 cell.className = `cal-day cal-${state}`;
                 if (selStart && selEnd && ymd >= selStart && ymd <= selEnd) cell.classList.add('cal-selected');
 
-                if (state === 'free' || state === 'split-rb') {
+                // Un jour est cliquable s'il peut démarrer un séjour OU terminer un séjour en cours
+                const canStart = (state === 'checkin' || state === 'split-rb');
+                const canEnd = awaitingSecondClick && selStart && ymd > selStart && isRangeClear(selStart, ymd) &&
+                               (isCheckInAllowed(ymd) || checkInDays.has(ymd) || freeDays.has(addDays(ymd, -1)));
+
+                if (canStart || canEnd) {
+                    cell.style.cursor = 'pointer';
                     cell.onclick = () => {
-                        selStart = ymd;
-                        selEnd = freeWeeksMap.get(ymd) || addDays(ymd, 7);
-                        document.querySelector('#date-arrivee')._flatpickr.setDate(selStart, true);
-                        document.querySelector('#date-depart')._flatpickr.setDate(selEnd, true);
+                        if (awaitingSecondClick && selStart && ymd > selStart && isRangeClear(selStart, ymd)) {
+                            // 2e clic : fixe la date de départ choisie
+                            selEnd = ymd;
+                            awaitingSecondClick = false;
+                        } else if (canStart) {
+                            // 1er clic : fixe l'arrivée et pré-remplit la semaine (modifiable au 2e clic)
+                            selStart = ymd;
+                            selEnd = freeWeeksMap.get(ymd) || addDays(ymd, 7);
+                            awaitingSecondClick = true;
+                        }
+                        syncInputsFromCalendar();
                         renderCalendar();
                     };
                 }
                 grid.appendChild(cell);
             }
         }
-                
 
-
-                
-
-document.getElementById('cal-prev').onclick = () => {
+        document.getElementById('cal-prev').onclick = () => {
             viewDate.setMonth(viewDate.getMonth() - 1);
             renderCalendar();
         };
@@ -1103,90 +1148,54 @@ document.getElementById('cal-prev').onclick = () => {
             renderCalendar();
         };
 
-        // Synchronise le calendrier si l'utilisateur tape ou change la date manuellement
-        document.getElementById('date-arrivee').addEventListener('change', (e) => {
-            selStart = e.target.value || null;
-            renderCalendar();
+        const departPicker = flatpickr("#date-depart", {
+            locale: "fr",
+            minDate: "today",
+            dateFormat: "Y-m-d",
+            altInput: true,
+            altFormat: "d/m/Y",
+            onOpen: function(selectedDates, dateStr, instance) {
+                const target = selEnd || selStart || firstFree;
+                if (target) setTimeout(() => instance.jumpToDate(target), 10);
+            },
+            onChange: function(_, str) {
+                selEnd = str || null;
+                awaitingSecondClick = false;
+                renderCalendar();
+            }
         });
 
-        document.getElementById('date-depart').addEventListener('change', (e) => {
-            selEnd = e.target.value || null;
-            renderCalendar();
+        flatpickr("#date-arrivee", {
+            locale: "fr",
+            minDate: "today",
+            dateFormat: "Y-m-d",
+            altInput: true,
+            altFormat: "d/m/Y",
+            disable: [
+                function(date) {
+                    return !isCheckInAllowed(toYMD(date));
+                }
+            ],
+            onOpen: function(selectedDates, dateStr, instance) {
+                const target = selStart || firstFree;
+                if (target) setTimeout(() => instance.jumpToDate(target), 10);
+            },
+            onChange: function(selectedDates, selectedStr) {
+                if (!selectedStr) return;
+                selStart = selectedStr;
+                selEnd = freeWeeksMap.get(selectedStr) || addDays(selectedStr, 7);
+                awaitingSecondClick = false;
+                departPicker.setDate(selEnd, false);
+                viewDate = new Date(selectedStr + 'T00:00:00');
+                viewDate.setDate(1);
+                renderCalendar();
+            }
         });
 
         renderCalendar();
-                
-                
-    
-                const nextFreeSaturday = [...freeWeeksMap.keys()].sort().find(d => d >= todayStr) || "today";
-    
-                const departPicker = flatpickr("#date-depart", {
-                    locale: "fr",
-                    minDate: "today",
-                    dateFormat: "Y-m-d",
-                    altInput: true,
-                    altFormat: "d/m/Y",
-                    onChange: function(_, str) { selEnd = str || null; renderCalendar(); }
-                });
-    
-flatpickr("#date-arrivee", {
-                    locale: "fr",
-                    minDate: "today",
-                    defaultDate: nextFreeSaturday !== "today" ? nextFreeSaturday : null,
-                    dateFormat: "Y-m-d",
-                    altInput: true,
-                    altFormat: "d/m/Y",
-                    disable: [
-                        function(date) {
-                            const d = toYMD(date);
-                            if (bookedNights.has(d)) return true;
-                            if (minPreFilled && d >= minPreFilled && d < maxPreFilled) {
-                                return !freeWeeksMap.has(d);
-                            }
-                            return false;
-                        }
-                    ],
-                    onOpen: function(selectedDates, dateStr, instance) {
-                        if (!selectedDates.length && firstFree) {
-                            instance.jumpToDate(firstFree);
-                        }
-                    },
-                    onChange: function(selectedDates, selectedStr) {
-                        selStart = selectedStr || null; renderCalendar();
-                        departPicker.clear();
-                        if (!selectedStr) return;
 
-                        if (freeWeeksMap.has(selectedStr)) {
-                            const validCheckouts = new Set();
-                            let cur = selectedStr;
-                            while (freeWeeksMap.has(cur)) {
-                                const nextSat = freeWeeksMap.get(cur);
-                                validCheckouts.add(nextSat);
-                                cur = nextSat;
-                            }
 
-                            const targetCheckout = freeWeeksMap.get(selectedStr);
-                            departPicker.set("minDate", targetCheckout);
-                            departPicker.set("maxDate", null);
-                            departPicker.set("disable", [
-                                function(date) {
-                                    return !validCheckouts.has(toYMD(date));
-                                }
-                            ]);
-                            departPicker.open();
-                            departPicker.jumpToDate(targetCheckout);
-                        } else {
-                            const nextBooked = [...bookedNights].sort().find(d => d > selectedStr) || null;
-                            const nextDay = addDays(selectedStr, 1);
-                            departPicker.set("minDate", nextDay);
-                            departPicker.set("maxDate", nextBooked);
-                            departPicker.set("disable", []);
-                            departPicker.open();
-                            departPicker.jumpToDate(nextDay);
-                        }
-                    }
-                });
-    
+                
                 const form = document.getElementById('direct-booking-form');
                 if (form) {
                     form.addEventListener('submit', async (e) => {
