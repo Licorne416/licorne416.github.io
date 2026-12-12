@@ -1165,23 +1165,24 @@ flatpickr("#date-arrivee", {
                                 cur = nextSat;
                             }
 
-                            departPicker.set("minDate", freeWeeksMap.get(selectedStr));
+                            const targetCheckout = freeWeeksMap.get(selectedStr);
+                            departPicker.set("minDate", targetCheckout);
                             departPicker.set("maxDate", null);
                             departPicker.set("disable", [
                                 function(date) {
                                     return !validCheckouts.has(toYMD(date));
                                 }
                             ]);
-                            departPicker.jumpToDate(freeWeeksMap.get(selectedStr));
                             departPicker.open();
+                            departPicker.jumpToDate(targetCheckout);
                         } else {
                             const nextBooked = [...bookedNights].sort().find(d => d > selectedStr) || null;
                             const nextDay = addDays(selectedStr, 1);
                             departPicker.set("minDate", nextDay);
                             departPicker.set("maxDate", nextBooked);
                             departPicker.set("disable", []);
-                            departPicker.jumpToDate(nextDay);
                             departPicker.open();
+                            departPicker.jumpToDate(nextDay);
                         }
                     }
                 });
